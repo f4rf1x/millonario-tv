@@ -304,7 +304,7 @@ function applyQuestionsFromData(data, msg, name) {
   questionBank={questions:validated};
   bankName=name;
   startGame();
-  messageBoxEl.textContent=msg+" ("+validated.length+" preguntas disponibles).";
+  messageBoxEl.textContent=msg+" ("+validated.length+" preguntas disponibles)."+(TriviaHistory.isPersistent()?"":" Historial disponible solo durante esta sesión.");
 }
 async function loadDefaultBank() {
   if(loadingBank)return;
@@ -375,7 +375,7 @@ function showEndOverlay(isWin, message, titleText) {
 
 function startGame() {
   if(!questionBank)return;
-  questions=QuestionFormat.playable(questionBank);
+  questions=QuestionFormat.playable(questionBank,Math.random,TriviaHistory.read(questionBank.questions));
   results=[];
   initLadder();
   winOverlay.classList.add("hidden");
@@ -409,6 +409,7 @@ function startGame() {
 function updateUIForQuestion() {
   const q = questions[currentIndex];
   const num = currentIndex + 1;
+  TriviaHistory.mark(questionBank.questions,q);
 
   revealedThisQuestion = false;
   selectedAnswerIndex = null;
@@ -695,6 +696,12 @@ if (muteBtn) {
     }
   });
 }
+
+document.getElementById("reset-history-btn").addEventListener("click",()=>{
+  if(!confirm("¿Borrar el historial de preguntas de todos los bancos de Trivia Edition en este navegador?"))return;
+  TriviaHistory.reset();
+  startStatus.textContent=TriviaHistory.isPersistent()?"Historial reiniciado.":"Historial de esta sesión reiniciado; el navegador no permite guardar los cambios.";
+});
 
 // Comenzar utiliza el banco activo o carga el incluido.
 startBtn.addEventListener("click",()=>{

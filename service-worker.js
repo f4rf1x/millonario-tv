@@ -1,5 +1,5 @@
 /* Millonario TV 2.0 — cambiar VERSION con cada publicación de recursos. */
-const VERSION="trivia-0.1.0";
+const VERSION="trivia-0.2.0";
 const SCOPE=self.registration.scope;
 const CACHE_PREFIX="millonario-trivia:"+SCOPE+":";
 const CACHE_NAME=CACHE_PREFIX+VERSION;
@@ -15,6 +15,7 @@ const CORE=[
   "editor.css",
   "editor.js",
   "question-format.js",
+  "trivia-history.js",
   "img/logo-millonario.png",
   "img/icon-192.png",
   "img/icon-512.png",

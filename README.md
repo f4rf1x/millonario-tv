@@ -21,7 +21,7 @@ python -m http.server 8081
 
 Juego: http://localhost:8081/ · Editor: http://localhost:8081/editor.html
 
-Se recomienda el puerto 8081 para aislar el Service Worker, la PWA y el almacenamiento local de la versión clásica en 8080. No se ha publicado esta variante en GitHub Pages.
+Se recomienda el puerto 8081 para aislar el Service Worker, la PWA y el almacenamiento local de la versión clásica en 8080. La publicación independiente utiliza la subruta `https://f4rf1x.github.io/millonario-tv/trivia/` y su editor `https://f4rf1x.github.io/millonario-tv/trivia/editor.html`. La edición clásica permanece en la raíz del sitio.
 
 ## Formato
 
@@ -29,4 +29,4 @@ Se recomienda el puerto 8081 para aislar el Service Worker, la PWA y el almacena
 
 Dificultad: easy, medium, hard (también se aceptan fácil, medio, difícil). Un banco mayor de 15 requiere dificultad explícita. El editor permite guardar bancos parciales, pero para jugar deben tener al menos cinco por nivel.
 
-El banco predeterminado y el editor se incluyen en la caché offline. Tras instalar, pulsa «Preparar sin conexión» y espera la confirmación. Los archivos JSON personalizados se cargan manualmente; no se guardan automáticamente en el banco incluido. Las preguntas pueden repetirse entre partidas; el historial persistente queda para una etapa posterior.
+El banco predeterminado y el editor se incluyen en la caché offline. Tras instalar, pulsa «Preparar sin conexión» y espera la confirmación. Los archivos JSON personalizados se cargan manualmente; no se guardan automáticamente en el banco incluido. El historial registra las preguntas al mostrarlas, por banco y dificultad. Se priorizan las inéditas hasta completar cada ciclo; si quedan menos de cinco, se completa el bloque sin duplicar preguntas dentro de la partida. Se puede reiniciar el historial desde la pantalla inicial. Si el almacenamiento local está bloqueado, el historial funciona durante la sesión.

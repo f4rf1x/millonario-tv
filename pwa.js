@@ -13,7 +13,9 @@
     status.textContent=message;status.hidden=!message;
     if(temporary)noticeTimer=setTimeout(()=>{status.hidden=true;},8000);
   };
-  const serviceWorker=()=>navigator.serviceWorker.controller||registration?.active;
+  // La versión clásica puede controlar inicialmente una página de /trivia/.
+  // Enviar mensajes sólo al registro propio, nunca al controlador padre.
+  const serviceWorker=()=>registration?.active?.state==="activated"?registration.active:null;
   function render(result){
     offline.textContent=result.ready?"Sin conexión: listo":"Preparar sin conexión";
     offline.dataset.ready=String(Boolean(result.ready));
@@ -38,8 +40,9 @@
     });
   }
   async function refresh(){
-    if(busy||!serviceWorker())return;
-    try{render(await ask(serviceWorker(),"MILLONARIO_STATUS"));offline.disabled=false;}
+    if(busy)return;
+    if(!serviceWorker()){offline.disabled=true;return;}
+    try{render(await ask(serviceWorker(),"MILLONARIO_STATUS"));offline.disabled=false;if(status.textContent==="Inicializando modo sin conexión…")notify("");}
     catch(error){offline.disabled=false;notify("No se pudo verificar el modo offline. "+error.message);}
   }
   function showUpdate(){
@@ -69,6 +72,7 @@
     return;
   }
   actions.hidden=false;
+  notify("Inicializando modo sin conexión…");
   offline.addEventListener("click",async()=>{
     if(busy)return;
     busy=true;offline.disabled=true;
@@ -102,7 +106,7 @@
     registration=reg;
     showUpdate();watchInstalling(reg.installing);
     reg.addEventListener("updatefound",()=>watchInstalling(reg.installing));
-    await navigator.serviceWorker.ready;
+    // navigator.serviceWorker.ready puede resolver con el registro padre.
     await refresh();
   }).catch(error=>{
     offline.disabled=true;

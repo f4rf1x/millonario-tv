@@ -646,3 +646,6 @@ html.tv-fullscreen #start-btn, html.tv-fullscreen #win-restart-btn {
 #custom-bank-btn {margin:10px;}
 #start-status:empty {display:none;}
 @media(max-width:380px){.result-levels{grid-template-columns:1fr;}}
+
+.history-reset{display:block;margin:10px auto 0;padding:7px 12px;background:transparent;border:1px solid #64749b;color:#d1d7ff;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer;}
+.history-reset:hover{background:#26356b;}
