@@ -1,0 +1,20 @@
+/* Controles PWA compartidos sin alterar el diseño del editor ni el tablero. */
+.pwa-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:7px; }
+.pwa-actions[hidden], .pwa-actions button[hidden], #pwa-status[hidden] { display:none!important; }
+.pwa-actions button { min-height:40px; padding:8px 13px; border:1px solid #d4a64a; border-radius:999px; background:#142044; color:#ffdd77; font:600 .85rem 'Segoe UI',sans-serif; cursor:pointer; }
+.pwa-actions button:hover:not(:disabled) { background:#26356b; }
+.pwa-actions button:disabled { opacity:.65; cursor:default; }
+.pwa-actions button:focus-visible { outline:2px solid #ffdd77; outline-offset:3px; }
+#pwa-offline-btn[data-ready="true"] { color:#ccebd7; border-color:#70ab82; }
+#pwa-status { max-width:min(470px,90vw); padding:10px 14px; border:1px solid #d4a64a; border-radius:10px; background:#0a1028; color:#f5f5f5; font-size:.9rem; }
+.tv-controls { display:grid; grid-template-columns:auto auto; align-items:end; justify-items:end; }
+.tv-controls #pwa-status, .tv-controls #fullscreen-status { grid-column:1/-1; }
+.tv-controls #pwa-actions { grid-column:1; }
+.tv-controls #fullscreen-btn { grid-column:2; }
+.editor-pwa { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px; margin-bottom:12px; }
+.editor-pwa #pwa-status { box-shadow:none; }
+@media(max-width:620px) {
+ .tv-controls { display:flex; flex-direction:column; }
+ .tv-controls .pwa-actions { max-width:100%; }
+ body:has(.tv-controls), html.tv-fullscreen body:has(.tv-controls) { padding-bottom:124px; }
+}
