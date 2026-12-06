@@ -1,47 +1,36 @@
-# Historial de cambios
+# Historial de cambios — Trivia Edition
 
-## [2.0.0] — Versión estable
+## 1.0.0 — Primera versión estable
 
-Código funcional validado: [`72f3474`](https://github.com/f4rf1x/millonario-tv/commit/72f3474d1c5d983dcb859f171d75f64117e2bac8).
+- Consolidación documental de la versión 0.2.0 validada por el usuario en GitHub Pages.
+- Confirmación de que las dos ediciones funcionan, incluyendo la instalación independiente, el historial y el juego y editor sin conexión.
+- Sin cambios en código ejecutable, banco, audio, manifiesto ni Service Worker respecto de la versión validada.
+- La clave interna de caché permanece en `trivia-0.2.0` para evitar descargar de nuevo los recursos por un cambio documental.
 
-### Editor independiente
-- Creación, importación, edición, eliminación y ordenamiento de preguntas.
-- Selección de la alternativa correcta y clasificación en tres dificultades.
-- Validación de 15 preguntas, cinco por bloque, con numeración automática.
-- Guardado local de borradores y exportación JSON compatible con el juego.
+## 0.2.0
 
-### Audio
-- Precarga y reutilización de los 28 archivos de audio mediante una caché de objetos.
-- Corrección de la referencia a `intro_theme.mp3`.
-- Control de efectos, transiciones, fade-out y silenciamiento.
-- Cancelación de temporizadores y sonidos al reiniciar.
-- Reproducción secuencial del efecto de la última pregunta y del sonido de victoria.
+- Historial persistente por banco y dificultad, registrado al mostrar las preguntas.
+- Selección prioritaria de inéditas; rotación por ciclos y reinicio manual.
+- Funcionamiento en memoria cuando el almacenamiento está bloqueado.
+- Registro PWA propio, sin consultar el Service Worker padre de la edición clásica.
+- Publicación independiente en `trivia/` de `main`.
+- Caché de 47 recursos: 19 básicos y 28 audios.
 
-### Modo TV
-- Restauración de la pantalla completa nativa.
-- Control disponible en el inicio, el tablero y la pantalla final.
-- Atajo F, salida por Escape y escalado adaptable a la resolución.
+Desarrollo: [3ed02d1](https://github.com/f4rf1x/millonario-tv/commit/3ed02d14b41dd8ef30b27e4977236912606322b5). Publicación: [a8a6e22](https://github.com/f4rf1x/millonario-tv/commit/a8a6e2289920ddb37348c46a3d0e7280796f25cd).
 
-### PWA y funcionamiento offline
-- Restauración del manifiesto y registro del Service Worker.
-- Iconos de aplicación de 192 y 512 píxeles.
-- Caché de 45 recursos: 17 básicos y 28 audios.
-- Descarga explícita y verificación de recursos, con reintento de archivos faltantes.
-- Respuestas a solicitudes parciales HTTP Range para audio sin conexión.
-- Actualizaciones de la aplicación mediante confirmación del usuario.
+## 0.1.0
 
-### Validación y publicación
-- Pruebas del juego y del editor, audio, pantalla completa e instalación offline en localhost.
-- Publicación en GitHub Pages y prueba de funcionamiento offline confirmadas por el usuario.
-- Conservación de los audios originales, los tres sets de preguntas y el logo.
+- Escalera de progreso sin premios monetarios, con estados de acierto y error.
+- Partidas de 15 preguntas aunque se produzcan errores.
+- Porcentaje final, aciertos, errores y desglose por dificultad.
+- Banco inicial de 45 preguntas y selección aleatoria de cinco por nivel.
+- Orden aleatorio de alternativas con índice correcto recalculado.
+- Banco incluido y carga de bancos personalizados.
+- Editor ampliado con búsqueda, filtros, combinación de JSON y detección de duplicados.
+- Audio, modo TV, comodín y PWA heredados de la edición clásica.
 
-### Limitaciones conocidas
-- El navegador puede bloquear el audio automático hasta una interacción.
-- El juego conserva la validación de JSON original; utilizar sets completos generados por el editor.
-- La disponibilidad offline depende de que el navegador conserve los datos del sitio.
+Desarrollo: [dd15bc2](https://github.com/f4rf1x/millonario-tv/commit/dd15bc2f13bff62caf98c766538b9842b369e4e4).
 
-### Commits de desarrollo
-- [c009d4f](https://github.com/f4rf1x/millonario-tv/commit/c009d4f399cce7cb881c88ffb367804bd3322425) — Editor independiente.
-- [a128595](https://github.com/f4rf1x/millonario-tv/commit/a128595d3a3be84eb17d4da8cc3f3a6e495fa026) — Optimización de audio.
-- [53e685d](https://github.com/f4rf1x/millonario-tv/commit/53e685d42c757d79ec0516e8d4e0cec1ed5e92ee) — Pantalla completa.
-- [72f3474](https://github.com/f4rf1x/millonario-tv/commit/72f3474d1c5d983dcb859f171d75f64117e2bac8) — PWA y offline.
+## Base original
+
+Millonario TV 2.0.0. Consulta su [Release](https://github.com/f4rf1x/millonario-tv/releases/tag/2.0.0) y su historial en la raíz del repositorio.

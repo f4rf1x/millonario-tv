@@ -10,6 +10,16 @@ Juego web de preguntas y respuestas inspirado en ¿Quién quiere ser millonario?
 - [Editor independiente de preguntas](https://f4rf1x.github.io/millonario-tv/editor.html)
 - [Historial de cambios](CHANGELOG.md)
 
+## Trivia Edition 1.0.0
+
+Variante independiente con 15 preguntas por partida, sin premios monetarios, porcentaje de aciertos y banco aleatorio con historial.
+
+- [Jugar Trivia Edition](https://f4rf1x.github.io/millonario-tv/trivia/)
+- [Editor de bancos](https://f4rf1x.github.io/millonario-tv/trivia/editor.html)
+- [Documentación](trivia/README.md) · [Historial de cambios](trivia/CHANGELOG.md)
+
+Las dos ediciones funcionan de forma independiente. La versión clásica permanece en la raíz; Trivia se publica únicamente en `trivia/`.
+
 ## Características
 
 - Partidas de 15 preguntas, distribuidas en tres etapas de cinco.
