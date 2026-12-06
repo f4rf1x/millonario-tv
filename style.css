@@ -487,3 +487,149 @@ body {
   box-shadow: 0 0 26px rgba(255, 214, 111, 1);
 }
 
+
+/* -----------------------------------------------------------
+   MODO TV — pantalla completa, independiente de la lógica
+   ----------------------------------------------------------- */
+.tv-controls {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 28px);
+}
+#fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid #d4a64a;
+  border-radius: 999px;
+  background: #142044;
+  color: #ffdd77;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 15px #0008;
+}
+#fullscreen-btn:hover { background: #26356b; }
+#fullscreen-btn:focus-visible { outline: 2px solid #ffdd77; outline-offset: 3px; }
+#fullscreen-btn .fullscreen-exit, #fullscreen-btn[aria-pressed="true"] .fullscreen-enter { display: none; }
+#fullscreen-btn[aria-pressed="true"] .fullscreen-exit { display: block; }
+#fullscreen-status {
+  max-width: min(380px, 85vw);
+  padding: 10px 14px;
+  border: 1px solid #d4a64a;
+  border-radius: 10px;
+  background: #0a1028;
+  color: #f5f5f5;
+  font-size: .9rem;
+  box-shadow: 0 4px 15px #0008;
+}
+#fullscreen-status[hidden] { display: none; }
+
+/* Protege la lectura de contenido largo y ventanas estrechas. */
+body { padding-bottom: 72px; }
+.game-container, .left-panel, .right-panel { min-width: 0; }
+#answers-container { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.answer-btn, #question-text { overflow-wrap: anywhere; }
+.set-row, .controls, .info-bar { flex-wrap: wrap; }
+.set-row input { max-width: 100%; }
+.start-content, .overlay-content { max-width: min(95%, 1000px); margin: auto; }
+#start-screen, .overlay { overflow: auto; padding: 18px 18px 74px; }
+.logo-tv, .logo-tv-small { max-width: 100%; object-fit: contain; }
+#message-box { overflow-wrap: anywhere; }
+
+/* Se amplía el tablero sólo al entrar en el modo TV nativo. */
+html.tv-fullscreen {
+  --tv-scale: clamp(12px, min(1.18vw, 2.05vh), 26px);
+}
+html.tv-fullscreen body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(12px, 2vh, 28px) clamp(14px, 3vw, 60px) 68px;
+}
+html.tv-fullscreen .game-container {
+  width: 100%;
+  max-width: 2400px;
+  margin: auto;
+  padding: clamp(12px, 1.8vh, 30px) clamp(16px, 1.8vw, 38px);
+}
+html.tv-fullscreen .game-header { margin-bottom: clamp(8px, 1.2vh, 18px); }
+html.tv-fullscreen .game-header h1 {
+  font-size: calc(var(--tv-scale) * 1.65);
+  margin-bottom: 6px;
+}
+html.tv-fullscreen .logo-tv-small { height: clamp(44px, 7.4vh, 130px); }
+html.tv-fullscreen .info-bar { font-size: calc(var(--tv-scale) * .91); gap: 4px 12px; }
+html.tv-fullscreen .set-selector {
+  margin: clamp(8px, 1.15vh, 16px) 0;
+  font-size: calc(var(--tv-scale) * .84);
+}
+html.tv-fullscreen .set-row input, html.tv-fullscreen #load-file-btn { font-size: inherit; }
+html.tv-fullscreen .content-row { gap: clamp(14px, 1.8vw, 34px); }
+html.tv-fullscreen .left-panel {
+  flex: 3 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+html.tv-fullscreen .right-panel { flex: 1 0 0; min-width: max(165px, 18%); }
+html.tv-fullscreen #question-box { padding: clamp(14px, 2.2vh, 32px); }
+html.tv-fullscreen #question-text { font-size: calc(var(--tv-scale) * 1.46); line-height: 1.38; }
+html.tv-fullscreen #answers-container { gap: clamp(10px, 1.6vh, 24px); }
+html.tv-fullscreen .answer-btn {
+  font-size: calc(var(--tv-scale) * 1.14);
+  padding: clamp(12px, 1.7vh, 26px) clamp(14px, 1.6vw, 30px);
+  min-height: clamp(46px, 7.5vh, 96px);
+}
+html.tv-fullscreen .controls button {
+  font-size: calc(var(--tv-scale) * .85);
+  min-width: 0;
+  padding: clamp(7px, 1.1vh, 14px);
+}
+html.tv-fullscreen .controls #mute-btn { flex: 0 0 48px; }
+html.tv-fullscreen #message-box { font-size: calc(var(--tv-scale) * .94); }
+html.tv-fullscreen #ladder { padding: clamp(8px, 1.2vh, 18px) clamp(8px, 1vw, 18px); }
+html.tv-fullscreen #ladder h2 { font-size: calc(var(--tv-scale) * 1.1); margin-bottom: 6px; }
+html.tv-fullscreen #ladder-list { font-size: calc(var(--tv-scale) * .98); font-variant-numeric: tabular-nums; }
+html.tv-fullscreen #ladder-list li {
+  line-height: 1.15;
+  gap: 5px;
+  padding: clamp(2px, .43vh, 7px) 8px;
+  margin-bottom: clamp(1px, .3vh, 5px);
+}
+html.tv-fullscreen #ladder-list li span:last-child { white-space: nowrap; }
+html.tv-fullscreen .start-content, html.tv-fullscreen .overlay-content {
+  padding: clamp(24px, 4vh, 64px) clamp(26px, 4vw, 80px);
+}
+html.tv-fullscreen .logo-tv { height: clamp(100px, 23vh, 330px); }
+html.tv-fullscreen .start-content h2, html.tv-fullscreen .overlay-content h2 {
+  font-size: clamp(1.8rem, min(3.4vw, 6vh), 4rem);
+}
+html.tv-fullscreen .start-content p, html.tv-fullscreen .overlay-content p {
+  font-size: clamp(1rem, min(1.65vw, 2.9vh), 1.9rem);
+}
+html.tv-fullscreen #start-btn, html.tv-fullscreen #win-restart-btn {
+  font-size: calc(var(--tv-scale) * 1.1);
+  padding: 12px 28px;
+}
+/* Si la pantalla es muy estrecha, no se sacrifica la lectura. */
+@media (max-width: 700px) {
+  body, html.tv-fullscreen body { padding: 10px 10px 72px; align-items: flex-start; }
+  .game-container, html.tv-fullscreen .game-container { width: 100%; padding: 14px; margin: auto; }
+  .content-row, html.tv-fullscreen .content-row { flex-direction: column; }
+  .right-panel, html.tv-fullscreen .right-panel { min-width: 0; }
+  .controls button, html.tv-fullscreen .controls button { min-width: 105px; }
+  .controls #mute-btn, html.tv-fullscreen .controls #mute-btn { min-width: 48px; }
+}
+@media (max-width: 380px) {
+  #answers-container { grid-template-columns: 1fr; }
+  #fullscreen-label { font-size: .75rem; }
+}
