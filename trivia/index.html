@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Millonario TV – Trivia Edition</title>
+  <meta name="theme-color" content="#0a1028" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="img/icon-192.png" />
+  <link rel="apple-touch-icon" href="img/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="pwa.css" />
+</head>
+<body>
+
+  <!-- 🔵 PANTALLA DE INICIO TV -->
+  <div id="start-screen">
+    <div class="start-content">
+      <img
+        src="img/logo-millonario.png"
+        alt="Logo Quién quiere ser millonario"
+        class="logo-tv"
+      />
+      <h2>Millonario TV – Trivia Edition</h2>
+      <p>
+        Responde 15 preguntas: cinco fáciles, cinco medias y cinco difíciles.
+      </p>
+      <button id="start-btn">Comenzar</button>
+      <button id="custom-bank-btn" type="button">Cargar banco personalizado</button>
+      <button id="reset-history-btn" type="button" class="history-reset">Reiniciar historial de preguntas</button>
+      <p id="start-status" role="status"></p>
+    </div>
+  </div>
+
+  <div class="game-container">
+    <header class="game-header">
+
+      <!-- 🟡 LOGO EN EL HEADER -->
+      <div class="logo-header">
+        <img
+          src="img/logo-millonario.png"
+          alt="Logo Quién quiere ser millonario"
+          class="logo-tv-small"
+        />
+      </div>
+
+      <h1>Millonario TV – Trivia Edition</h1>
+
+      <div class="info-bar">
+        <span id="question-number">Pregunta 1 / 15</span>
+        <span id="difficulty-label">Dificultad: Fácil</span>
+        <span id="score-label">Aciertos: 0 / 15</span>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- Carga JSON -->
+      <div class="set-selector">
+        <div class="set-row">
+          <span class="set-row-label">Cargar JSON desde archivo:</span>
+          <input type="file" id="file-input" accept="application/json" />
+          <button id="load-file-btn">Cargar banco</button>
+          <button id="default-bank-btn">Usar banco incluido</button>
+        </div>
+      </div>
+
+      <div class="content-row">
+
+        <!-- Panel izquierdo: pregunta + respuestas + controles -->
+        <div class="left-panel">
+
+          <div id="question-box">
+            <p id="question-text">Carga un archivo JSON para comenzar.</p>
+          </div>
+
+          <div id="answers-container">
+            <button class="answer-btn" data-index="0"></button>
+            <button class="answer-btn" data-index="1"></button>
+            <button class="answer-btn" data-index="2"></button>
+            <button class="answer-btn" data-index="3"></button>
+          </div>
+
+          <div class="controls">
+            <button id="lifeline-5050">Comodín 50/50</button>
+            <button id="reveal-btn">Revelar respuesta</button>
+            <button id="next-btn">Siguiente pregunta</button>
+            <button id="restart-btn">Reiniciar juego</button>
+            <button id="mute-btn" title="Silenciar / activar sonido">🔊</button>
+          </div>
+
+          <div id="message-box"></div>
+        </div>
+
+        <!-- Panel derecho: escalera de premios -->
+        <aside class="right-panel">
+          <section id="ladder">
+            <h2>Progreso</h2>
+            <ol id="ladder-list"></ol>
+          </section>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- 🏆 OVERLAY DE VICTORIA EN GRANDE -->
+  <div id="win-overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2>¡Juego completado!</h2>
+      <div id="result-percentage" aria-hidden="true">0%</div>
+      <p id="win-message">Acertaste el 0% de las preguntas</p>
+      <p id="result-count"></p>
+      <div class="result-levels">
+        <div>Fácil <strong id="result-easy">0 / 5</strong></div>
+        <div>Medio <strong id="result-medium">0 / 5</strong></div>
+        <div>Difícil <strong id="result-hard">0 / 5</strong></div>
+      </div>
+      <button id="win-restart-btn">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- Control global, disponible en el título, el tablero y el final. -->
+  <div class="tv-controls">
+    <p id="fullscreen-status" role="status" aria-live="polite" hidden></p>
+    <p id="pwa-status" role="status" aria-live="polite" hidden></p>
+    <div class="pwa-actions" id="pwa-actions" hidden>
+      <button type="button" id="pwa-install-btn" hidden>Instalar app</button>
+      <button type="button" id="pwa-offline-btn" disabled>Preparar sin conexión</button>
+      <button type="button" id="pwa-update-btn" hidden>Actualizar app</button>
+    </div>
+    <button id="fullscreen-btn" type="button" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa (F)">
+      <svg class="fullscreen-enter" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+      <svg class="fullscreen-exit" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/></svg>
+      <span id="fullscreen-label">Pantalla completa</span>
+    </button>
+  </div>
+
+  <!-- 👇 El script va al final para que el DOM ya exista -->
+  <script src="question-format.js"></script>
+  <script src="trivia-history.js"></script>
+  <script src="game.js"></script>
+  <script src="fullscreen.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>
+
