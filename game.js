@@ -54,265 +54,225 @@ const winMessageEl = document.getElementById("win-message");
 const winRestartBtn = document.getElementById("win-restart-btn");
 
 // ----------------------------------------------------
-// 🔊 AUDIO
-
-/* ----------------------------------------------------
-   ⚡ OPTIMIZACIÓN DE AUDIO — PRELOAD
-   Reduce latencia en efectos de sonido
----------------------------------------------------- */
-const PRELOAD_AUDIO_PATHS = [
-  // Correctas
-  "audio/Yes01.ogg","audio/Yes06.ogg","audio/Yes07.ogg","audio/Yes08.ogg","audio/Yes09.ogg",
-  "audio/Yes10.mp3","audio/Yes11.ogg","audio/Yes12.ogg","audio/Yes13.ogg","audio/Yes14.ogg","audio/Yes99.ogg",
-  // Incorrectas
-  "audio/No01.ogg","audio/No06.mp3","audio/No07.mp3","audio/No08.mp3","audio/No09.mp3",
-  "audio/No10.mp3","audio/No11.mp3","audio/No12.mp3","audio/No13.mp3","audio/No14.mp3","audio/No15.mp3",
-  // Let's Play
-  "audio/Q6_Lets_Play.ogg","audio/Q11_Lets_Play.ogg",
-  // Background
-  "audio/01-facil.ogg","audio/02-medio.mp3","audio/03-dificil.mp3",
-  // Intro
-  "audio/intro_theme.ogg"
-];
-
-const AUDIO_CACHE = {};
-
-function preloadAudio() {
-  PRELOAD_AUDIO_PATHS.forEach(path => {
-    try {
-      const a = new Audio(path);
-      a.preload = "auto";
-      a.load();
-      AUDIO_CACHE[path] = a;
-    } catch (e) {}
-  });
-}
-
-// Ejecutar preload tras primera interacción del usuario
-document.addEventListener("click", () => {
-  preloadAudio();
-}, { once: true });
-
-
+// AUDIO — precarga única; música, efectos y transiciones
 // ----------------------------------------------------
-
 let audioEnabled = true;
-
-// 🎵 Música de pantalla de inicio
-const introTheme = new Audio("audio/intro_theme.mp3");
-introTheme.loop = true;
-introTheme.volume = 0.6;
-
-// Música de fondo según bloque
-const bgTracks = {
-  easy: new Audio("audio/01-facil.ogg"),   // 1–5
-  medium: new Audio("audio/02-medio.mp3"), // 6–10
-  hard: new Audio("audio/03-dificil.mp3")  // 11–15
-};
-
-Object.values(bgTracks).forEach(a => {
-  a.loop = true;
-  a.volume = 0.42;
-});
-
-let currentBgTrack = null;
-
-// Para evitar que la música arranque durante Let's Play
-let bgMusicLocked = false;
-
-// LET'S PLAY (transiciones)
-const letsPlay6 = new Audio("audio/Q6_Lets_Play.ogg");   // 5→6
-letsPlay6.volume = 1;
-
-const letsPlay11 = new Audio("audio/Q11_Lets_Play.ogg"); // 10→11
-letsPlay11.volume = 1;
-
-// Intento de reproducir el tema de inicio (al cargar la página)
-introTheme.play().catch(() => {});
-
-// Crear SFX
-function makeSfx(path, volume = 1.0) {
-  const a = new Audio(path);
-  a.volume = volume;
-  return a;
-}
-
-/**
- * Reproduce un SFX.
- * - Si fade = true, baja volumen durante ~7 s.
- */
-function playSfx(audio, fade = false) {
-  if (!audioEnabled || !audio) return;
-
-  try {
-    audio.currentTime = 0;
-    audio.volume = 1;
-    audio.play();
-
-    if (fade) {
-      const fadeDuration = 7000;
-      const stepMs = 50;
-      const steps = fadeDuration / stepMs;
-      let step = 0;
-
-      const interval = setInterval(() => {
-        step++;
-        const newVol = Math.max(0, 1 - step / steps);
-        audio.volume = newVol;
-
-        if (newVol <= 0.01 || step >= steps) {
-          clearInterval(interval);
-          audio.pause();
-        }
-      }, stepMs);
-    }
-  } catch (e) {}
-}
-
-// ----------------------------------------------------
-// 🎵 Música de fondo según número de pregunta
-// ----------------------------------------------------
-
-function getBgKeyForQuestion(q) {
-  if (q <= 5) return "easy";
-  if (q <= 10) return "medium";
-  return "hard";
-}
-
-function stopAllBgMusic() {
-  Object.values(bgTracks).forEach(a => a.pause());
-  currentBgTrack = null;
-}
-
-function updateBgMusicForCurrentQuestion() {
-  if (!audioEnabled || questions.length === 0 || gameOver) {
-    stopAllBgMusic();
-    return;
-  }
-
-  // Si está bloqueada (Let's Play), no arrancamos música
-  if (bgMusicLocked) return;
-
-  const qNum = currentIndex + 1;
-  const key = getBgKeyForQuestion(qNum);
-  const track = bgTracks[key];
-
-  if (!track) return;
-
-  if (currentBgTrack === track && !track.paused) return;
-
-  stopAllBgMusic();
-  try {
-    track.currentTime = 0;
-    track.play();
-    currentBgTrack = track;
-  } catch (e) {}
-}
-
-// Fade-out para el tema de inicio
-function stopIntroTheme(fade = true) {
-  if (!introTheme) return;
-  if (!fade) {
-    introTheme.pause();
-    introTheme.currentTime = 0;
-    introTheme.volume = 0.6;
-    return;
-  }
-  let step = 0;
-  const steps = 40;
-  const startVol = introTheme.volume;
-  const interval = setInterval(() => {
-    step++;
-    const v = Math.max(0, startVol * (1 - step / steps));
-    introTheme.volume = v;
-    if (step >= steps) {
-      clearInterval(interval);
-      introTheme.pause();
-      introTheme.currentTime = 0;
-      introTheme.volume = startVol;
-    }
-  }, 50);
-}
-
-// ----------------------------------------------------
-// 🎬 LET'S PLAY — transición de bloques
-// ----------------------------------------------------
-
-function playLetsPlay(sfx) {
-  if (!audioEnabled || !sfx) {
-    updateBgMusicForCurrentQuestion();
-    return;
-  }
-
-  try {
-    stopAllBgMusic();
-    bgMusicLocked = true;
-    sfx.currentTime = 0;
-    sfx.volume = 1;
-    sfx.play();
-
-    // 8 segundos de transición
-    setTimeout(() => {
-      try { sfx.pause(); } catch (e) {}
-      bgMusicLocked = false;
-      updateBgMusicForCurrentQuestion();
-    }, 8000);
-  } catch (e) {
-    bgMusicLocked = false;
-    updateBgMusicForCurrentQuestion();
-  }
-}
-
-// ----------------------------------------------------
-// ✔ Sonidos CORRECTO según número de pregunta
-// ----------------------------------------------------
+const AUDIO_CACHE = new Map();
+const INTRO_PATH = "audio/intro_theme.mp3";
+const BG_PATHS = {easy:"audio/01-facil.ogg",medium:"audio/02-medio.mp3",hard:"audio/03-dificil.mp3"};
+const TRANSITION_PATHS = {6:"audio/Q6_Lets_Play.ogg",11:"audio/Q11_Lets_Play.ogg"};
+const FINAL_PATH = "audio/Yes99.ogg";
+let currentBgTrack=null, introFadeTimer=null, activeEffect=null;
+let activeTransition=null, bgMusicLocked=false, revealTimer=null;
 
 function getCorrectSfxPath(q) {
-  if (q >= 1 && q <= 5) return "audio/Yes01.ogg";
-  if (q >= 6 && q <= 9) return `audio/Yes0${q}.ogg`;
-  if (q === 10) return "audio/Yes10.mp3";
-  if (q >= 11 && q <= 13) return `audio/Yes${q}.ogg`;
-  if (q === 14 || q === 15) return "audio/Yes14.ogg";
+  if(q>=1&&q<=5) return "audio/Yes01.ogg";
+  if(q>=6&&q<=9) return "audio/Yes0"+q+".ogg";
+  if(q===10) return "audio/Yes10.mp3";
+  if(q>=11&&q<=13) return "audio/Yes"+q+".ogg";
+  if(q===14||q===15) return "audio/Yes14.ogg";
   return null;
 }
-
-// ----------------------------------------------------
-// ✖ Sonidos INCORRECTO según número de pregunta
-// ----------------------------------------------------
-
 function getWrongSfxPath(q) {
-  if (q >= 1 && q <= 5) return "audio/No01.ogg";
-  if (q >= 6 && q <= 15) {
-    const num = q.toString().padStart(2, "0");
-    return `audio/No${num}.mp3`;
-  }
+  if(q>=1&&q<=5) return "audio/No01.ogg";
+  if(q>=6&&q<=15) return "audio/No"+String(q).padStart(2,"0")+".mp3";
   return null;
 }
-
-function playQuestionSfx(isCorrect) {
-  const qNum = currentIndex + 1;
-
-  if (isCorrect) {
-    const path = getCorrectSfxPath(qNum);
-    if (!path) return;
-    const sfx = makeSfx(path, 1.0);
-    playSfx(sfx, true); // fade-out
-  } else {
-    const path = getWrongSfxPath(qNum);
-    if (!path) return;
-    const sfx = makeSfx(path, 1.0);
-    playSfx(sfx, false); // sin fade
+// Cada ruta conserva exactamente el mismo elemento Audio.
+function getAudio(path) {
+  if(!AUDIO_CACHE.has(path)) {
+    const a=new Audio();
+    a.preload="auto";
+    a.src=path;
+    AUDIO_CACHE.set(path,a);
   }
+  return AUDIO_CACHE.get(path);
 }
+function preloadAudio() {
+  const paths=new Set([INTRO_PATH,FINAL_PATH]);
+  for(let q=1;q<=15;q++) {
+    paths.add(getCorrectSfxPath(q));
+    paths.add(getWrongSfxPath(q));
+  }
+  paths.forEach(getAudio);
+  Object.values(BG_PATHS).forEach(getAudio);
+  Object.values(TRANSITION_PATHS).forEach(getAudio);
+}
+function safePlay(audio) {
+  function failed(error) {
+    if(error&&error.name!=="AbortError"&&error.name!=="NotAllowedError")
+      console.warn("No se pudo reproducir:",audio.src,error);
+    return false;
+  }
+  try { return Promise.resolve(audio.play()).then(()=>true,failed); }
+  catch(error) { return Promise.resolve(failed(error)); }
+}
+function resetAudio(a) {
+  if(!a) return;
+  a.pause();
+  try { a.currentTime=0; } catch {}
+}
+const introTheme=getAudio(INTRO_PATH);
+introTheme.loop=true;
+introTheme.volume=.6;
+preloadAudio();
 
-// ----------------------------------------------------
-// 🏆 Sonido final Yes99 (sin fade)
-// ----------------------------------------------------
-
+function startIntroTheme() {
+  stopIntroTheme(false);
+  if(audioEnabled) safePlay(introTheme);
+}
+function stopIntroTheme(fade=true) {
+  clearInterval(introFadeTimer);
+  introFadeTimer=null;
+  if(!fade||introTheme.paused) {
+    resetAudio(introTheme);
+    introTheme.volume=.6;
+    return;
+  }
+  const volume=introTheme.volume, started=performance.now();
+  introFadeTimer=setInterval(()=>{
+    const progress=Math.min(1,(performance.now()-started)/2000);
+    introTheme.volume=volume*(1-progress);
+    if(progress>=1) stopIntroTheme(false);
+  },50);
+}
+function stopAllBgMusic() {
+  resetAudio(currentBgTrack);
+  currentBgTrack=null;
+}
+function updateBgMusicForCurrentQuestion() {
+  if(!audioEnabled||!questions.length||gameOver||startScreen.style.display!=="none") {
+    stopAllBgMusic();
+    return;
+  }
+  if(bgMusicLocked) return;
+  const q=currentIndex+1;
+  const track=getAudio(BG_PATHS[q<=5?"easy":q<=10?"medium":"hard"]);
+  if(currentBgTrack===track&&!track.paused) return;
+  stopAllBgMusic();
+  stopIntroTheme(false);
+  currentBgTrack=track;
+  track.loop=true;
+  track.volume=.42;
+  safePlay(track);
+}
+// Un efecto de respuesta a la vez, sobre la música de fondo.
+function stopEffect() {
+  const state=activeEffect;
+  activeEffect=null;
+  if(!state) return;
+  clearInterval(state.fadeTimer);
+  clearTimeout(state.startTimer);
+  state.audio.removeEventListener("ended",state.finish);
+  state.audio.removeEventListener("error",state.finish);
+  resetAudio(state.audio);
+  state.audio.volume=1;
+}
+function playSfx(path,fade=false) {
+  stopEffect();
+  if(!audioEnabled||!path) return;
+  const a=getAudio(path);
+  resetAudio(a);
+  a.loop=false;
+  a.volume=1;
+  const state={audio:a,fadeTimer:null,startTimer:null,after:null,finish:null};
+  activeEffect=state;
+  state.finish=()=>{
+    if(activeEffect!==state) return;
+    const after=state.after;
+    stopEffect();
+    if(after&&audioEnabled) after();
+  };
+  a.addEventListener("ended",state.finish);
+  a.addEventListener("error",state.finish);
+  state.startTimer=setTimeout(state.finish,10000);
+  safePlay(a).then(ok=>{
+    if(activeEffect!==state) return;
+    clearTimeout(state.startTimer);
+    if(!ok){state.finish();return;}
+    if(fade) {
+      const started=performance.now();
+      state.fadeTimer=setInterval(()=>{
+        if(activeEffect!==state) return;
+        const progress=Math.min(1,(performance.now()-started)/7000);
+        a.volume=1-progress;
+        if(progress>=1) state.finish();
+      },50);
+    }
+  });
+}
+function playQuestionSfx(isCorrect) {
+  const q=currentIndex+1;
+  playSfx(isCorrect?getCorrectSfxPath(q):getWrongSfxPath(q),isCorrect);
+}
 function playFinalWinSfx() {
-  const sfx = makeSfx("audio/Yes99.ogg", 1.0);
-  playSfx(sfx, false);
+  if(!audioEnabled) return;
+  // Yes99 comienza al terminar el efecto de la pregunta 15.
+  if(activeEffect) activeEffect.after=()=>playSfx(FINAL_PATH);
+  else playSfx(FINAL_PATH);
 }
+function stopTransition() {
+  const state=activeTransition;
+  activeTransition=null;
+  bgMusicLocked=false;
+  if(!state) return;
+  clearTimeout(state.timer);
+  state.audio.removeEventListener("error",state.finish);
+  resetAudio(state.audio);
+}
+function setTransitionControls(locked) {
+  answerButtons.forEach(b=>b.disabled=locked);
+  revealBtn.disabled=locked;
+  if(locked) lifelineBtn.disabled=true;
+  else updateLifelineButtonState();
+}
+function playLetsPlay(path) {
+  stopTransition();
+  stopEffect();
+  stopAllBgMusic();
+  stopIntroTheme(false);
+  if(!audioEnabled){updateBgMusicForCurrentQuestion();return;}
+  const a=getAudio(path);
+  resetAudio(a);
+  a.loop=false;
+  a.volume=1;
+  const state={audio:a,timer:null,finish:null};
+  activeTransition=state;
+  bgMusicLocked=true;
+  setTransitionControls(true);
+  state.finish=()=>{
+    if(activeTransition!==state) return;
+    stopTransition();
+    if(!gameOver) {
+      setTransitionControls(false);
+      updateBgMusicForCurrentQuestion();
+    }
+  };
+  a.addEventListener("error",state.finish);
+  // Ocho segundos desde el inicio de reproducción, no desde la descarga.
+  state.timer=setTimeout(state.finish,10000);
+  safePlay(a).then(ok=>{
+    if(activeTransition!==state) return;
+    clearTimeout(state.timer);
+    if(!ok){state.finish();return;}
+    state.timer=setTimeout(state.finish,8000);
+  });
+}
+function stopAllAudio() {
+  stopTransition();
+  stopEffect();
+  stopAllBgMusic();
+  stopIntroTheme(false);
+}
+function cancelReveal() {
+  clearTimeout(revealTimer);
+  revealTimer=null;
+}
+safePlay(introTheme);
+document.addEventListener("click",event=>{
+  if(audioEnabled&&startScreen.style.display!=="none"&&
+     !startBtn.contains(event.target)&&introTheme.paused) startIntroTheme();
+},{once:true,capture:true});
 
 // ----------------------------------------------------
 // 📌 Utilidades varias
@@ -407,7 +367,9 @@ function showEndOverlay(isWin, message, titleText) {
 // ----------------------------------------------------
 
 function startGame() {
-  stopIntroTheme(true); // apaga tema de inicio si aún suena
+  cancelReveal();
+  stopAllAudio();
+  startScreen.style.display = "none";
 
   currentIndex = 0;
   gameOver = false;
@@ -475,8 +437,6 @@ function updateUIForQuestion() {
   revealBtn.disabled = false;
 
   if (nextBtn) nextBtn.disabled = true;
-
-  updateBgMusicForCurrentQuestion();
 }
 
 // ----------------------------------------------------
@@ -527,7 +487,7 @@ function endGame(win) {
 // ----------------------------------------------------
 
 function handleAnswerSelect(i) {
-  if (gameOver || revealedThisQuestion) return;
+  if (gameOver || bgMusicLocked || !questions[currentIndex] || revealedThisQuestion) return;
   if (answerButtons[i].disabled) return;
 
   selectedAnswerIndex = i;
@@ -544,7 +504,7 @@ function handleAnswerSelect(i) {
 // ----------------------------------------------------
 
 function revealAnswer() {
-  if (gameOver || revealedThisQuestion) return;
+  if (gameOver || bgMusicLocked || !questions[currentIndex] || revealedThisQuestion) return;
 
   if (selectedAnswerIndex === null) {
     messageBoxEl.textContent = "Selecciona una respuesta primero.";
@@ -552,6 +512,7 @@ function revealAnswer() {
   }
 
   revealedThisQuestion = true;
+  revealBtn.disabled = true;
   lifelineBtn.disabled = true;
 
   const q = questions[currentIndex];
@@ -572,7 +533,8 @@ function revealAnswer() {
     sel.classList.add("incorrect");
     messageBoxEl.textContent = "❌ Respuesta incorrecta.";
 
-    setTimeout(() => {
+    revealTimer = setTimeout(() => {
+      revealTimer = null;
       correctBtn.classList.remove("flash-correct");
       endGame(false);
     }, 1500);
@@ -581,7 +543,8 @@ function revealAnswer() {
     // ✨ CORRECTA
     messageBoxEl.textContent = "✅ ¡Correcto!";
 
-    setTimeout(() => {
+    revealTimer = setTimeout(() => {
+      revealTimer = null;
       correctBtn.classList.remove("flash-correct");
 
       // Pregunta 15 = Fin
@@ -602,8 +565,9 @@ function revealAnswer() {
 // ----------------------------------------------------
 
 function goToNextQuestion() {
-  if (gameOver) return;
+  if (gameOver || bgMusicLocked || !revealedThisQuestion || nextBtn.disabled) return;
   if (currentIndex >= questions.length - 1) return;
+  stopEffect();
 
   const prevQNum = currentIndex + 1;
 
@@ -616,10 +580,10 @@ function goToNextQuestion() {
   // 5 → 6  → Q6 Let's Play
   // 10 → 11 → Q11 Let's Play
   if (prevQNum === 5 && newQNum === 6) {
-    playLetsPlay(letsPlay6);
+    playLetsPlay(TRANSITION_PATHS[6]);
   }
   else if (prevQNum === 10 && newQNum === 11) {
-    playLetsPlay(letsPlay11);
+    playLetsPlay(TRANSITION_PATHS[11]);
   }
   else {
     updateBgMusicForCurrentQuestion();
@@ -631,7 +595,7 @@ function goToNextQuestion() {
 // ----------------------------------------------------
 
 function canUseLifeline() {
-  if (gameOver || revealedThisQuestion || lifelineDisabledForRest || lifelineUsedThisQuestion)
+  if (gameOver || bgMusicLocked || !questions[currentIndex] || revealedThisQuestion || lifelineDisabledForRest || lifelineUsedThisQuestion)
     return false;
 
   const stage = getStage(currentIndex + 1);
@@ -746,14 +710,14 @@ if (muteBtn) {
 
     if (!audioEnabled) {
       muteBtn.textContent = "🔇";
-      stopAllBgMusic();
-      bgMusicLocked = false;
-      introTheme.pause();
+      const wasTransition = bgMusicLocked;
+      stopAllAudio();
+      if (wasTransition && !gameOver) setTransitionControls(false);
     } else {
       muteBtn.textContent = "🔊";
 
       if (startScreen && startScreen.style.display !== "none") {
-        introTheme.play().catch(() => {});
+        startIntroTheme();
       } else if (questions.length > 0 && !gameOver) {
         updateBgMusicForCurrentQuestion();
       }
@@ -780,8 +744,9 @@ if (winRestartBtn) {
       winOverlay.classList.add("hidden");
     }
 
-    // Detiene música de fondo
-    stopAllBgMusic();
+    // Cancela audio y temporizadores de la partida anterior.
+    cancelReveal();
+    stopAllAudio();
 
     // Muestra pantalla de inicio
     if (startScreen) {
@@ -790,8 +755,7 @@ if (winRestartBtn) {
 
     // Reproduce tema de inicio (si el audio está activado)
     if (audioEnabled) {
-      introTheme.currentTime = 0;
-      introTheme.play().catch(() => {});
+      startIntroTheme();
     }
 
     // Opcional: resetea mensaje en el tablero
@@ -804,4 +768,7 @@ if (winRestartBtn) {
 // ----------------------------------------------------
 
 questionTextEl.textContent = "Carga un archivo JSON para comenzar.";
-
+answerButtons.forEach(btn => btn.disabled = true);
+lifelineBtn.disabled = true;
+revealBtn.disabled = true;
+if (nextBtn) nextBtn.disabled = true;
