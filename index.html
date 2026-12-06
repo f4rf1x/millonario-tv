@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Quién quiere ser millonario - Trivia</title>
+  <title>Millonario TV – Trivia Edition</title>
   <meta name="theme-color" content="#0a1028" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="img/icon-192.png" />
@@ -21,12 +21,13 @@
         alt="Logo Quién quiere ser millonario"
         class="logo-tv"
       />
-      <h2>¿Quién quiere ser millonario?</h2>
+      <h2>Millonario TV – Trivia Edition</h2>
       <p>
-        Carga un archivo JSON con preguntas y luego presiona
-        <strong>Comenzar</strong>.
+        Responde 15 preguntas: cinco fáciles, cinco medias y cinco difíciles.
       </p>
       <button id="start-btn">Comenzar</button>
+      <button id="custom-bank-btn" type="button">Cargar banco personalizado</button>
+      <p id="start-status" role="status"></p>
     </div>
   </div>
 
@@ -42,12 +43,12 @@
         />
       </div>
 
-      <h1>¿Quién quiere ser millonario?</h1>
+      <h1>Millonario TV – Trivia Edition</h1>
 
       <div class="info-bar">
         <span id="question-number">Pregunta 1 / 15</span>
         <span id="difficulty-label">Dificultad: Fácil</span>
-        <span id="prize-label">$0</span>
+        <span id="score-label">Aciertos: 0 / 15</span>
       </div>
     </header>
 
@@ -58,7 +59,8 @@
         <div class="set-row">
           <span class="set-row-label">Cargar JSON desde archivo:</span>
           <input type="file" id="file-input" accept="application/json" />
-          <button id="load-file-btn">Cargar set</button>
+          <button id="load-file-btn">Cargar banco</button>
+          <button id="default-bank-btn">Usar banco incluido</button>
         </div>
       </div>
 
@@ -92,7 +94,7 @@
         <!-- Panel derecho: escalera de premios -->
         <aside class="right-panel">
           <section id="ladder">
-            <h2>Premios</h2>
+            <h2>Progreso</h2>
             <ol id="ladder-list"></ol>
           </section>
         </aside>
@@ -104,8 +106,15 @@
   <!-- 🏆 OVERLAY DE VICTORIA EN GRANDE -->
   <div id="win-overlay" class="overlay hidden">
     <div class="overlay-content">
-      <h2>¡FELICIDADES!</h2>
-      <p id="win-message">¡Has ganado el premio máximo!</p>
+      <h2>¡Juego completado!</h2>
+      <div id="result-percentage" aria-hidden="true">0%</div>
+      <p id="win-message">Acertaste el 0% de las preguntas</p>
+      <p id="result-count"></p>
+      <div class="result-levels">
+        <div>Fácil <strong id="result-easy">0 / 5</strong></div>
+        <div>Medio <strong id="result-medium">0 / 5</strong></div>
+        <div>Difícil <strong id="result-hard">0 / 5</strong></div>
+      </div>
       <button id="win-restart-btn">Jugar de nuevo</button>
     </div>
   </div>
@@ -127,6 +136,7 @@
   </div>
 
   <!-- 👇 El script va al final para que el DOM ya exista -->
+  <script src="question-format.js"></script>
   <script src="game.js"></script>
   <script src="fullscreen.js"></script>
   <script src="pwa.js"></script>

@@ -1,12 +1,12 @@
 // game.js — Versión TV 2020 extendida
 
-const PRIZES = [
-  1000, 2000, 3000, 5000, 10000,
-  20000, 40000, 80000, 160000, 320000,
-  640000, 1250000, 2500000, 5000000, 10000000
-];
-
+const TOTAL_QUESTIONS = 15;
 let questions = [];
+let questionBank = null;
+let bankName = "";
+let results = [];
+let loadingBank = false;
+
 let currentIndex = 0;
 let gameOver = false;
 let correctCount = 0;
@@ -30,7 +30,7 @@ let lastActiveLadderItem = null;
 const questionTextEl = document.getElementById("question-text");
 const questionNumberEl = document.getElementById("question-number");
 const difficultyLabelEl = document.getElementById("difficulty-label");
-const prizeLabelEl = document.getElementById("prize-label");
+const scoreLabelEl = document.getElementById("score-label");
 const messageBoxEl = document.getElementById("message-box");
 
 const lifelineBtn = document.getElementById("lifeline-5050");
@@ -43,6 +43,8 @@ const answerButtons = Array.from(document.querySelectorAll(".answer-btn"));
 
 const fileInput = document.getElementById("file-input");
 const loadFileBtn = document.getElementById("load-file-btn");
+const defaultBankBtn = document.getElementById("default-bank-btn");
+const startStatus = document.getElementById("start-status");
 const muteBtn = document.getElementById("mute-btn");
 
 // Pantalla de inicio y overlay de victoria
@@ -280,7 +282,7 @@ document.addEventListener("click",event=>{
 
 function getDifficultyLabel(q) {
   if (q <= 5) return "Fácil";
-  if (q <= 10) return "Media";
+  if (q <= 10) return "Medio";
   return "Difícil";
 }
 
@@ -290,59 +292,64 @@ function getStage(q) {
   return "final";
 }
 
-function formatPrize(x) {
-  return "$" + x.toLocaleString("es-CL");
+function setLoading(value) {
+  loadingBank=value;
+  startBtn.disabled=value;
+  loadFileBtn.disabled=value;
+  defaultBankBtn.disabled=value;
 }
-
-// ----------------------------------------------------
-// 📥 CARGAR PREGUNTAS JSON
-// ----------------------------------------------------
-
-function applyQuestionsFromData(data, msg) {
-  questions = data.questions || [];
-  questions.sort((a, b) => a.id - b.id);
-
-  if (questions.length < 15) {
-    questionTextEl.textContent = "El set necesita mínimo 15 preguntas.";
-    return;
-  }
-
-  initLadder();
+function applyQuestionsFromData(data, msg, name) {
+  // Validar antes de reemplazar un banco o una partida activa.
+  const validated=QuestionFormat.bank(data);
+  questionBank={questions:validated};
+  bankName=name;
   startGame();
-  messageBoxEl.textContent = msg;
+  messageBoxEl.textContent=msg+" ("+validated.length+" preguntas disponibles).";
 }
-
+async function loadDefaultBank() {
+  if(loadingBank)return;
+  setLoading(true);
+  startStatus.textContent="Cargando banco de preguntas…";
+  try{
+    const response=await fetch("preguntas.json");
+    if(!response.ok)throw Error("HTTP "+response.status);
+    applyQuestionsFromData(await response.json(),"Banco incluido cargado","Banco incluido");
+    startStatus.textContent="";
+  }catch(error){
+    const msg="No se pudo cargar el banco incluido: "+error.message+". Puedes cargar un JSON local.";
+    startStatus.textContent=msg;
+    messageBoxEl.textContent=msg;
+  }finally{setLoading(false);}
+}
 function initLadder() {
-  ladderListEl.innerHTML = "";
-  for (let i = PRIZES.length - 1; i >= 0; i--) {
-    const li = document.createElement("li");
-    li.dataset.q = i + 1;
-    li.innerHTML = `<span>${i + 1}</span><span>${formatPrize(PRIZES[i])}</span>`;
+  ladderListEl.innerHTML="";
+  for(let i=TOTAL_QUESTIONS;i>=1;i--){
+    const li=document.createElement("li");
+    li.dataset.q=i;
+    li.innerHTML='<span>'+i+'</span><span class="ladder-state">–</span>';
+    li.setAttribute("aria-label","Pregunta "+i+": pendiente");
     ladderListEl.appendChild(li);
   }
-  lastActiveLadderItem = null;
+  lastActiveLadderItem=null;
 }
-
 function updateLadderActive() {
-  ladderListEl.querySelectorAll("li").forEach(li => {
-    li.classList.remove("active");
-    li.classList.remove("ladder-advance");
-  });
-
-  const currentQ = currentIndex + 1;
-  const active = ladderListEl.querySelector(`li[data-q="${currentQ}"]`);
-  if (active) {
-    active.classList.add("active");
-
-    if (lastActiveLadderItem !== active) {
-      active.classList.add("ladder-advance");
-      setTimeout(() => {
-        active.classList.remove("ladder-advance");
-      }, 900);
+  ladderListEl.querySelectorAll("li").forEach(li=>{
+    const n=Number(li.dataset.q),result=results[n-1];
+    const active=n===currentIndex+1&&result===undefined&&!gameOver;
+    li.classList.remove("active","ladder-advance","answered-correct","answered-wrong");
+    const marker=li.querySelector(".ladder-state");
+    marker.textContent=result===true?"✓":result===false?"✕":active?"●":"–";
+    li.setAttribute("aria-label","Pregunta "+n+": "+(result===true?"correcta":result===false?"incorrecta":active?"actual":"pendiente"));
+    if(result!==undefined)li.classList.add(result?"answered-correct":"answered-wrong");
+    else if(active){
+      li.classList.add("active");
+      if(lastActiveLadderItem!==li){li.classList.add("ladder-advance");setTimeout(()=>li.classList.remove("ladder-advance"),900);}
+      lastActiveLadderItem=li;
     }
-
-    lastActiveLadderItem = active;
-  }
+  });
+}
+function updateScore() {
+  scoreLabelEl.textContent="Aciertos: "+correctCount+" / "+TOTAL_QUESTIONS;
 }
 
 // ----------------------------------------------------
@@ -367,6 +374,11 @@ function showEndOverlay(isWin, message, titleText) {
 // ----------------------------------------------------
 
 function startGame() {
+  if(!questionBank)return;
+  questions=QuestionFormat.playable(questionBank);
+  results=[];
+  initLadder();
+  winOverlay.classList.add("hidden");
   cancelReveal();
   stopAllAudio();
   startScreen.style.display = "none";
@@ -419,9 +431,7 @@ function updateUIForQuestion() {
   // Datos superiores
   questionNumberEl.textContent = `Pregunta ${num} / 15`;
   difficultyLabelEl.textContent = `Dificultad: ${getDifficultyLabel(num)}`;
-  prizeLabelEl.textContent = `Premio actual: ${
-    currentIndex === 0 ? "$0" : formatPrize(PRIZES[currentIndex - 1])
-  }`;
+  updateScore();
 
   // Respuestas
   answerButtons.forEach((btn, i) => {
@@ -443,43 +453,24 @@ function updateUIForQuestion() {
 // 🔚 Terminar juego
 // ----------------------------------------------------
 
-function endGame(win) {
-  gameOver = true;
-
-  answerButtons.forEach(btn => (btn.disabled = true));
-  lifelineBtn.disabled = true;
-  revealBtn.disabled = true;
-  if (nextBtn) nextBtn.disabled = true;
-
+function endGame() {
+  gameOver=true;
+  answerButtons.forEach(btn=>btn.disabled=true);
+  lifelineBtn.disabled=true;
+  revealBtn.disabled=true;
+  nextBtn.disabled=true;
   stopAllBgMusic();
-
-  if (win) {
-    const finalPrize = formatPrize(PRIZES[14]);
-    messageBoxEl.textContent =
-      `🎉 ¡Ganaste! Premio: ${finalPrize}`;
-
-    // Sonido final sin fade
-    playFinalWinSfx();
-
-    // Overlay de victoria
-    showEndOverlay(
-      true,
-      `¡Has ganado el premio máximo de ${finalPrize}!`,
-      "¡FELICIDADES!"
-    );
-  } else {
-    const safe = currentIndex === 0 ? 0 : PRIZES[currentIndex - 1];
-    const safeText = formatPrize(safe);
-    messageBoxEl.textContent =
-      `❌ Fallaste. Te llevas ${safeText}.`;
-
-    // Overlay de derrota (con lo que alcanzó a ganar)
-    showEndOverlay(
-      false,
-      `Te llevas ${safeText}.`,
-      "Fin del juego"
-    );
+  updateLadderActive();
+  const percentage=(100*correctCount/TOTAL_QUESTIONS).toLocaleString("es-CL",{maximumFractionDigits:1});
+  messageBoxEl.textContent="Juego completado: "+correctCount+" de "+TOTAL_QUESTIONS+" respuestas correctas.";
+  document.getElementById("result-percentage").textContent=percentage+"%";
+  document.getElementById("result-count").textContent=correctCount+" correctas · "+wrongCount+" incorrectas";
+  for(const [i,level] of ["easy","medium","hard"].entries()){
+    document.getElementById("result-"+level).textContent=results.slice(i*5,i*5+5).filter(x=>x===true).length+" / 5";
   }
+  // El tema de victoria queda reservado para un resultado perfecto.
+  if(correctCount===TOTAL_QUESTIONS)playFinalWinSfx();
+  showEndOverlay(true,"Acertaste el "+percentage+"% de las preguntas","¡Juego completado!");
 }
 
 // ----------------------------------------------------
@@ -528,40 +519,29 @@ function revealAnswer() {
   const isCorrect = selectedAnswerIndex === correct;
   playQuestionSfx(isCorrect);
 
-  if (!isCorrect) {
-    const sel = answerButtons[selectedAnswerIndex];
-    sel.classList.add("incorrect");
-    messageBoxEl.textContent = "❌ Respuesta incorrecta.";
-
-    revealTimer = setTimeout(() => {
-      revealTimer = null;
-      correctBtn.classList.remove("flash-correct");
-      endGame(false);
-    }, 1500);
-
-  } else {
-    // ✨ CORRECTA
-    messageBoxEl.textContent = "✅ ¡Correcto!";
-
-    revealTimer = setTimeout(() => {
-      revealTimer = null;
-      correctBtn.classList.remove("flash-correct");
-
-      // Pregunta 15 = Fin
-      if (currentIndex === questions.length - 1) {
-        endGame(true);
-      } else {
-        // Activar botón siguiente
-        messageBoxEl.textContent =
-          "✅ ¡Correcto! Pulsa \"Siguiente pregunta\" para continuar.";
-        if (nextBtn) nextBtn.disabled = false;
-      }
-    }, 1500);
+  results[currentIndex]=isCorrect;
+  if(isCorrect)correctCount++;
+  else{
+    wrongCount++;
+    answerButtons[selectedAnswerIndex].classList.add("incorrect");
   }
+  updateScore();
+  updateLadderActive();
+  const feedback=isCorrect?"✅ ¡Correcto!":"❌ Respuesta incorrecta.";
+  messageBoxEl.textContent=feedback;
+  revealTimer=setTimeout(()=>{
+    revealTimer=null;
+    correctBtn.classList.remove("flash-correct");
+    if(currentIndex===TOTAL_QUESTIONS-1)endGame();
+    else{
+      messageBoxEl.textContent=feedback+' Pulsa "Siguiente pregunta" para continuar.';
+      nextBtn.disabled=false;
+    }
+  },1500);
 }
 
 // ----------------------------------------------------
-// ⏭ PASAR A LA SIGUIENTE PREGUNTA (solo si acertaste)
+// ⏭ PASAR A LA SIGUIENTE PREGUNTA (acierto o error)
 // ----------------------------------------------------
 
 function goToNextQuestion() {
@@ -671,34 +651,25 @@ restartBtn.addEventListener("click", () => {
   if (winOverlay) {
     winOverlay.classList.add("hidden");
   }
-  if (questions.length > 0) {
+  if (questionBank && !loadingBank) {
     startGame();
   } else {
     messageBoxEl.textContent = "Carga un archivo JSON para comenzar.";
   }
 });
 
-// Cargar archivo JSON manualmente
-loadFileBtn.addEventListener("click", () => {
-  const file = fileInput.files[0];
-
-  if (!file) {
-    messageBoxEl.textContent = "Selecciona un archivo JSON primero.";
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = e => {
-    try {
-      const data = JSON.parse(e.target.result);
-      applyQuestionsFromData(data, `✅ Set cargado desde archivo: ${file.name}`);
-    } catch {
-      messageBoxEl.textContent = "Error al leer JSON.";
-    }
-  };
-
-  reader.readAsText(file);
+// Banco incluido o archivo personalizado.
+defaultBankBtn.addEventListener("click",loadDefaultBank);
+loadFileBtn.addEventListener("click",async()=>{
+  if(loadingBank)return;
+  const file=fileInput.files[0];
+  if(!file){messageBoxEl.textContent="Selecciona un archivo JSON primero.";return;}
+  setLoading(true);
+  try{
+    const data=JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+    applyQuestionsFromData(data,"Banco cargado: "+file.name,file.name);
+  }catch(error){messageBoxEl.textContent="No se pudo importar: "+error.message;}
+  finally{setLoading(false);}
 });
 
 // 🔇 BOTÓN MUTE
@@ -725,16 +696,18 @@ if (muteBtn) {
   });
 }
 
-// Pantalla de inicio
-if (startBtn && startScreen) {
-  startBtn.addEventListener("click", () => {
-    startScreen.style.display = "none";
-    stopIntroTheme(true);
-    if (questions.length > 0 && !gameOver) {
-      updateBgMusicForCurrentQuestion();
-    }
-  });
-}
+// Comenzar utiliza el banco activo o carga el incluido.
+startBtn.addEventListener("click",()=>{
+  if(loadingBank)return;
+  if(questionBank)startGame();
+  else loadDefaultBank();
+});
+document.getElementById("custom-bank-btn").addEventListener("click",()=>{
+  if(loadingBank)return;
+  startScreen.style.display="none";
+  stopIntroTheme(true);
+  messageBoxEl.textContent="Selecciona un banco JSON o utiliza el banco incluido.";
+});
 
 // Botón "Jugar de nuevo" en overlay de victoria
 if (winRestartBtn) {
@@ -759,7 +732,7 @@ if (winRestartBtn) {
     }
 
     // Opcional: resetea mensaje en el tablero
-    messageBoxEl.textContent = "Carga un archivo JSON para comenzar o presiona Comenzar.";
+    messageBoxEl.textContent = "Banco activo: "+bankName+". Presiona Comenzar para una nueva partida.";
   });
 }
 

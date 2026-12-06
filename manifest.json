@@ -1,8 +1,8 @@
 {
-  "id": "./",
-  "name": "Quién quiere ser millonario - TV",
-  "short_name": "Millonario TV",
-  "description": "Juego de 15 preguntas con audio, modo TV y funcionamiento sin conexión.",
+  "id": "./trivia-edition",
+  "name": "Millonario TV – Trivia Edition",
+  "short_name": "Millonario Trivia",
+  "description": "Trivia de 15 preguntas con banco aleatorio, resultados y modo sin conexión.",
   "lang": "es",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,7 +1,7 @@
 /* Millonario TV 2.0 — cambiar VERSION con cada publicación de recursos. */
-const VERSION="2.0-pwa.1";
+const VERSION="trivia-0.1.0";
 const SCOPE=self.registration.scope;
-const CACHE_PREFIX="millonario-tv-v2:"+SCOPE+":";
+const CACHE_PREFIX="millonario-trivia:"+SCOPE+":";
 const CACHE_NAME=CACHE_PREFIX+VERSION;
 const CORE=[
   "index.html",
@@ -18,6 +18,7 @@ const CORE=[
   "img/logo-millonario.png",
   "img/icon-192.png",
   "img/icon-512.png",
+  "preguntas.json",
   "preguntas/01.json",
   "preguntas/02.json",
   "preguntas/03.json"
@@ -79,7 +80,7 @@ self.addEventListener("install",event=>{
 self.addEventListener("activate",event=>{
   event.waitUntil((async()=>{
     const names=await caches.keys();
-    await Promise.all(names.filter(n=>n!==CACHE_NAME&&(n.startsWith(CACHE_PREFIX)||n==="millonario-tv-v1")).map(n=>caches.delete(n)));
+    await Promise.all(names.filter(n=>n!==CACHE_NAME&&(n.startsWith(CACHE_PREFIX))).map(n=>caches.delete(n)));
     await self.clients.claim();
   })());
 });

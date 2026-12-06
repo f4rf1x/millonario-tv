@@ -633,3 +633,16 @@ html.tv-fullscreen #start-btn, html.tv-fullscreen #win-restart-btn {
   #answers-container { grid-template-columns: 1fr; }
   #fullscreen-label { font-size: .75rem; }
 }
+
+/* Trivia Edition: estado persistente de los 15 peldaños. */
+#ladder-list li.answered-correct {background:#216a40;color:#fff;box-shadow:none;font-weight:600;}
+#ladder-list li.answered-wrong {background:#8a252b;color:#fff;box-shadow:none;font-weight:600;}
+#ladder-list .ladder-state {font-weight:700;min-width:1.4em;text-align:center;}
+#result-percentage {font-size:clamp(2.8rem,10vh,6rem);font-weight:800;line-height:1.12;color:#ffdd77;margin:10px 0;}
+.result-levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0;color:#d1d7ff;}
+.result-levels div {padding:10px;border:1px solid #b89a52;border-radius:10px;background:#142044;}
+.result-levels strong {display:block;color:#ffdd77;margin-top:5px;}
+#custom-bank-btn,#default-bank-btn {padding:9px 14px;border:1px solid #d4a64a;border-radius:999px;background:#142044;color:#ffdd77;cursor:pointer;font:inherit;}
+#custom-bank-btn {margin:10px;}
+#start-status:empty {display:none;}
+@media(max-width:380px){.result-levels{grid-template-columns:1fr;}}

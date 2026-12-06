@@ -1,0 +1,544 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "¿Cómo se llamaba el prisionero que fue liberado por Pilato en lugar de Jesús?",
+      "options": [
+        "Silas",
+        "Barrabás",
+        "Judas",
+        "José de Arimatea"
+      ],
+      "correctIndex": 1,
+      "difficulty": "easy"
+    },
+    {
+      "id": 2,
+      "question": "¿Cuántos libros tiene el pentateuco?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "correctIndex": 1,
+      "difficulty": "easy"
+    },
+    {
+      "id": 3,
+      "question": "¿Cómo se les llama a los primeros 4 libros del Nuevo Testamento?",
+      "options": [
+        "Pentateuco",
+        "Libros Sinópticos",
+        "Evangelios",
+        "Libros proféticos"
+      ],
+      "correctIndex": 2,
+      "difficulty": "easy"
+    },
+    {
+      "id": 4,
+      "question": "¿Quién llamó en secreto a los magos?",
+      "options": [
+        "Herodes",
+        "Los escribas",
+        "Los fariseos",
+        "Faraón"
+      ],
+      "correctIndex": 0,
+      "difficulty": "easy"
+    },
+    {
+      "id": 5,
+      "question": "¿Quién era la voz que clama en el desierto?",
+      "options": [
+        "Isaías",
+        "Jesús",
+        "Juan el Bautista",
+        "Elías"
+      ],
+      "correctIndex": 2,
+      "difficulty": "easy"
+    },
+    {
+      "id": 6,
+      "question": "¿Quién abrió el Mar Rojo?",
+      "options": [
+        "Abraham",
+        "Josué",
+        "Moisés",
+        "Elías"
+      ],
+      "correctIndex": 2,
+      "difficulty": "easy"
+    },
+    {
+      "id": 7,
+      "question": "¿Quién fue lanzado al foso de los leones?",
+      "options": [
+        "Daniel",
+        "José",
+        "Pablo",
+        "Gedeón"
+      ],
+      "correctIndex": 0,
+      "difficulty": "easy"
+    },
+    {
+      "id": 8,
+      "question": "¿Quién fue el primer rey de Israel?",
+      "options": [
+        "David",
+        "Saúl",
+        "Salomón",
+        "Samuel"
+      ],
+      "correctIndex": 1,
+      "difficulty": "easy"
+    },
+    {
+      "id": 9,
+      "question": "¿Quién interpretó los sueños del faraón?",
+      "options": [
+        "Daniel",
+        "José",
+        "Moisés",
+        "Aarón"
+      ],
+      "correctIndex": 1,
+      "difficulty": "easy"
+    },
+    {
+      "id": 10,
+      "question": "¿Qué día resucitó Jesús de entre los muertos?",
+      "options": [
+        "Al segundo día",
+        "Al tercer día",
+        "Al cuarto día",
+        "Al quinto día"
+      ],
+      "correctIndex": 1,
+      "difficulty": "easy"
+    },
+    {
+      "id": 11,
+      "question": "Abraham fue llamado...",
+      "options": [
+        "Varón de Dios",
+        "Siervo de Dios",
+        "Ungido de Dios",
+        "Amigo de Dios"
+      ],
+      "correctIndex": 3,
+      "difficulty": "easy"
+    },
+    {
+      "id": 12,
+      "question": "¿En qué río fue bautizado Jesús?",
+      "options": [
+        "Jordán",
+        "Tigris",
+        "Éufrates",
+        "Nilo"
+      ],
+      "correctIndex": 0,
+      "difficulty": "easy"
+    },
+    {
+      "id": 13,
+      "question": "¿Quién le predicó a un etíope eunuco?",
+      "options": [
+        "Pedro",
+        "Jesús",
+        "Pablo",
+        "Felipe"
+      ],
+      "correctIndex": 3,
+      "difficulty": "easy"
+    },
+    {
+      "id": 14,
+      "question": "¿Pablo compara a la iglesia con...?",
+      "options": [
+        "Un árbol",
+        "Una casa",
+        "Una familia",
+        "Un cuerpo"
+      ],
+      "correctIndex": 3,
+      "difficulty": "easy"
+    },
+    {
+      "id": 15,
+      "question": "¿Qué significa el nombre Jesús?",
+      "options": [
+        "Salvador",
+        "Elegido",
+        "Hijo de Dios",
+        "Dios con nosotros"
+      ],
+      "correctIndex": 0,
+      "difficulty": "easy"
+    },
+    {
+      "id": 16,
+      "question": "Jesús predicaba en Galilea en las...",
+      "options": [
+        "Sinagogas",
+        "Plazas",
+        "Calles",
+        "Casas"
+      ],
+      "correctIndex": 0,
+      "difficulty": "medium"
+    },
+    {
+      "id": 17,
+      "question": "¿Cuál libro de la Biblia no menciona el nombre de Dios?",
+      "options": [
+        "Habacuc",
+        "Rut",
+        "Ester",
+        "2 de Crónicas"
+      ],
+      "correctIndex": 2,
+      "difficulty": "medium"
+    },
+    {
+      "id": 18,
+      "question": "Noé envió 2 tipos diferentes de aves desde el arca. ¿Cuáles fueron?",
+      "options": [
+        "Una paloma y un águila",
+        "Un águila y una paloma",
+        "Un cuervo y un águila",
+        "Un cuervo y una paloma"
+      ],
+      "correctIndex": 3,
+      "difficulty": "medium"
+    },
+    {
+      "id": 19,
+      "question": "¿Quién se casó con Booz?",
+      "options": [
+        "Rut",
+        "Ester",
+        "Débora",
+        "Dámaris"
+      ],
+      "correctIndex": 0,
+      "difficulty": "medium"
+    },
+    {
+      "id": 20,
+      "question": "¿Qué pidió el rey Salomón que Dios le diera?",
+      "options": [
+        "Dinero",
+        "Sabiduría",
+        "Paz",
+        "Poder"
+      ],
+      "correctIndex": 1,
+      "difficulty": "medium"
+    },
+    {
+      "id": 21,
+      "question": "¿Quién dijo 'He aquí la sierva del Señor; hágase conmigo conforme a tu palabra'?",
+      "options": [
+        "Marta",
+        "Elizabeth",
+        "Sara",
+        "María"
+      ],
+      "correctIndex": 3,
+      "difficulty": "medium"
+    },
+    {
+      "id": 22,
+      "question": "¿Cuál de los apóstoles negó tres veces a Jesús?",
+      "options": [
+        "Pedro",
+        "Juan",
+        "Andrés",
+        "Tomás"
+      ],
+      "correctIndex": 0,
+      "difficulty": "medium"
+    },
+    {
+      "id": 23,
+      "question": "¿Quién fue el sucesor de Moisés?",
+      "options": [
+        "Aarón",
+        "Caleb",
+        "Josué",
+        "Eliseo"
+      ],
+      "correctIndex": 2,
+      "difficulty": "medium"
+    },
+    {
+      "id": 24,
+      "question": "¿Qué profeta fue llevado al cielo en un torbellino?",
+      "options": [
+        "Eliseo",
+        "Isaías",
+        "Elías",
+        "Jeremías"
+      ],
+      "correctIndex": 2,
+      "difficulty": "medium"
+    },
+    {
+      "id": 25,
+      "question": "¿Quién derrotó a los profetas de Baal en el monte Carmelo?",
+      "options": [
+        "Samuel",
+        "Elías",
+        "David",
+        "Oseas"
+      ],
+      "correctIndex": 1,
+      "difficulty": "medium"
+    },
+    {
+      "id": 26,
+      "question": "¿A dónde huyó Jonás?",
+      "options": [
+        "Nínive",
+        "Jerusalén",
+        "Tarsis",
+        "Babilonia"
+      ],
+      "correctIndex": 2,
+      "difficulty": "medium"
+    },
+    {
+      "id": 27,
+      "question": "¿Qué profeta se casó con una prostituta?",
+      "options": [
+        "Isaías",
+        "Oseas",
+        "Joel",
+        "Habacuc"
+      ],
+      "correctIndex": 1,
+      "difficulty": "medium"
+    },
+    {
+      "id": 28,
+      "question": "¿A quién le dice Jesús que tiene que nacer de nuevo?",
+      "options": [
+        "Pedro",
+        "Nicodemo",
+        "Caifás",
+        "Juan"
+      ],
+      "correctIndex": 1,
+      "difficulty": "medium"
+    },
+    {
+      "id": 29,
+      "question": "¿Cuál es la raíz de los males?",
+      "options": [
+        "El amor a uno mismo",
+        "La envidia",
+        "El amor al dinero",
+        "La desobediencia"
+      ],
+      "correctIndex": 2,
+      "difficulty": "medium"
+    },
+    {
+      "id": 30,
+      "question": "¿Qué profesión tenía Nehemías?",
+      "options": [
+        "Caballero del Rey",
+        "Copero del Rey",
+        "Panadero del Rey",
+        "Secretario del Rey"
+      ],
+      "correctIndex": 1,
+      "difficulty": "medium"
+    },
+    {
+      "id": 31,
+      "question": "¿Dirigió la reconstrucción del muro de Jerusalén?",
+      "options": [
+        "Eliseo",
+        "Nehemías",
+        "Esdras",
+        "Zorobabel"
+      ],
+      "correctIndex": 1,
+      "difficulty": "hard"
+    },
+    {
+      "id": 32,
+      "question": "¿Quién dijo “¿Acaso soy un perro, que vienes contra mí con palos?”",
+      "options": [
+        "Saúl",
+        "Jesús",
+        "Goliat",
+        "Josué"
+      ],
+      "correctIndex": 2,
+      "difficulty": "hard"
+    },
+    {
+      "id": 33,
+      "question": "¿De qué material era la estatua hecha por Nabucodonosor?",
+      "options": [
+        "Oro",
+        "Piedras preciosas",
+        "Diamante",
+        "Barro"
+      ],
+      "correctIndex": 0,
+      "difficulty": "hard"
+    },
+    {
+      "id": 34,
+      "question": "¿Qué capítulo de la Biblia comienza con la frase \"El Señor es mi pastor\"?",
+      "options": [
+        "Salmo 91",
+        "Salmo 27",
+        "Salmo 23",
+        "Salmo 119"
+      ],
+      "correctIndex": 2,
+      "difficulty": "hard"
+    },
+    {
+      "id": 35,
+      "question": "¿A cambio de cuántas monedas Judas entregó a Jesús?",
+      "options": [
+        "10 talentos",
+        "30 monedas de oro",
+        "100 denarios",
+        "30 monedas de plata"
+      ],
+      "correctIndex": 3,
+      "difficulty": "hard"
+    },
+    {
+      "id": 36,
+      "question": "¿Quién tuvo un hijo cuando ya era anciana?",
+      "options": [
+        "Sara",
+        "María",
+        "Miriam",
+        "Rut"
+      ],
+      "correctIndex": 0,
+      "difficulty": "hard"
+    },
+    {
+      "id": 37,
+      "question": "¿Quién escribió la mayoría de las cartas del Nuevo Testamento?",
+      "options": [
+        "Pedro",
+        "Pablo",
+        "Juan",
+        "Santiago"
+      ],
+      "correctIndex": 1,
+      "difficulty": "hard"
+    },
+    {
+      "id": 38,
+      "question": "¿Quién fue tragado por un gran pez?",
+      "options": [
+        "Jonás",
+        "Job",
+        "Abdías",
+        "Nahum"
+      ],
+      "correctIndex": 0,
+      "difficulty": "hard"
+    },
+    {
+      "id": 39,
+      "question": "¿Cuál rey fue famoso por su gran sabiduría?",
+      "options": [
+        "David",
+        "Ezequías",
+        "Salomón",
+        "Amasías"
+      ],
+      "correctIndex": 2,
+      "difficulty": "hard"
+    },
+    {
+      "id": 40,
+      "question": "¿A quién se le apareció un carro de fuego?",
+      "options": [
+        "Ezequiel",
+        "Eliseo",
+        "Elías",
+        "Isaías"
+      ],
+      "correctIndex": 1,
+      "difficulty": "hard"
+    },
+    {
+      "id": 41,
+      "question": "¿Por qué arrojaron a Sadrac, Mesac y Abednego al horno de fuego?",
+      "options": [
+        "Por adorar a otros dioses",
+        "Por negarse a adorar a otros dioses",
+        "Por burlarse del rey de Babilonia",
+        "Por no querer salir de Jerusalén"
+      ],
+      "correctIndex": 1,
+      "difficulty": "hard"
+    },
+    {
+      "id": 42,
+      "question": "¿Quién fue el primer compañero de Pablo?",
+      "options": [
+        "Marcos",
+        "Lucas",
+        "Bernabé",
+        "Mateo"
+      ],
+      "correctIndex": 2,
+      "difficulty": "hard"
+    },
+    {
+      "id": 43,
+      "question": "¿Cuántas veces dijo Jesús que debemos perdonar?",
+      "options": [
+        "1 vez",
+        "Algunas veces",
+        "Siempre",
+        "70 veces 7"
+      ],
+      "correctIndex": 3,
+      "difficulty": "hard"
+    },
+    {
+      "id": 44,
+      "question": "¿Quién fue el primer mártir?",
+      "options": [
+        "Pablo",
+        "Esteban",
+        "Pedro",
+        "Judas"
+      ],
+      "correctIndex": 1,
+      "difficulty": "hard"
+    },
+    {
+      "id": 45,
+      "question": "¿Qué pidió Daniel para comer en su periodo de prueba?",
+      "options": [
+        "Legumbres y agua",
+        "Pescado y agua",
+        "Trigo y agua",
+        "Verduras y agua"
+      ],
+      "correctIndex": 0,
+      "difficulty": "hard"
+    }
+  ]
+}

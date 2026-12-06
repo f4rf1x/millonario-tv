@@ -14,14 +14,46 @@
     if(source.length && source.every(q=>q && Number.isInteger(q.id)) && new Set(source.map(q=>q.id)).size===source.length) source.sort((a,b)=>a.id-b.id);
     return source.map((q,i)=>{
       if(!q || typeof q.question!=='string' || !q.question.trim() || !Array.isArray(q.options) || q.options.length!==4 || q.options.some(x=>typeof x!=='string'||!x.trim()) || !Number.isInteger(q.correctIndex)||q.correctIndex<0||q.correctIndex>3) throw Error('Pregunta '+(i+1)+': requiere enunciado, cuatro opciones y correctIndex entre 0 y 3.');
-      const level=q.difficulty==null||q.difficulty===''?levels[Math.min(2,Math.floor(i/5))]:difficulty(q.difficulty);
+      const missing=q.difficulty==null||q.difficulty==='';
+      if(missing&&source.length!==15) throw Error('Pregunta '+(i+1)+': indica la dificultad en bancos que no sean sets tradicionales de 15 preguntas.');
+      const level=missing?levels[Math.floor(i/5)]:difficulty(q.difficulty);
       if(!level) throw Error('Pregunta '+(i+1)+': dificultad desconocida.');
       return {...q,question:q.question.trim(),options:q.options.map(x=>x.trim()),correctIndex:q.correctIndex,difficulty:level};
     });
   }
   function counts(qs) {return Object.fromEntries(levels.map(l=>[l,qs.filter(q=>q.difficulty===l).length]));}
   function ordered(qs) {return levels.flatMap(l=>qs.filter(q=>q.difficulty===l)).map((q,i)=>({...q,id:i+1}));}
-  function validate(qs) {const c=counts(qs);return qs.length===15&&levels.every(l=>c[l]===5);}
-  function playable(data) {const qs=normalize(data);if(!validate(qs))throw Error('El set debe tener 15 preguntas: 5 fáciles, 5 medias y 5 difíciles.');return ordered(qs);}
-  globalThis.QuestionFormat={levels,labels,normalize,counts,ordered,validate,playable};
+  function validate(qs) {const c=counts(qs);return levels.every(l=>c[l]>=5);}
+  function key(q) {return q.question.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');}
+  function merge(...groups) {
+    const map=new Map();
+    for(const q of groups.flat()){
+      const k=key(q),old=map.get(k);
+      if(old){
+        const same=old.difficulty===q.difficulty&&old.options[old.correctIndex]===q.options[q.correctIndex]&&JSON.stringify(old.options.slice().sort())===JSON.stringify(q.options.slice().sort());
+        if(!same)throw Error('Pregunta duplicada con datos distintos: '+q.question);
+      }else map.set(k,q);
+    }
+    return ordered([...map.values()]);
+  }
+  function shuffle(xs,rng=Math.random) {
+    const copy=xs.slice();
+    for(let i=copy.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+    return copy;
+  }
+  function bank(data) {
+    const qs=merge(normalize(data));
+    const c=counts(qs);
+    if(!validate(qs)) throw Error('Se necesitan al menos 5 preguntas distintas por dificultad (Fácil: '+c.easy+', Medio: '+c.medium+', Difícil: '+c.hard+').');
+    return qs;
+  }
+  function playable(data,rng=Math.random) {
+    const qs=bank(data);
+    return levels.flatMap(l=>shuffle(qs.filter(q=>q.difficulty===l),rng).slice(0,5)).map(q=>{
+      const indices=shuffle([0,1,2,3],rng);
+      return {...q,options:indices.map(i=>q.options[i]),correctIndex:indices.indexOf(q.correctIndex)};
+    });
+  }
+  globalThis.QuestionFormat={levels,labels,normalize,counts,ordered,validate,playable,merge,key,bank,shuffle};
+
 })();
